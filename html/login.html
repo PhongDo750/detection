@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập</title>
+    <link rel="stylesheet" href="../css/login.css">
+</head>
+<body>
+
+<div class="login-container">
+    <h2>Đăng nhập</h2>
+
+    <form id="loginForm">
+        <div class="input-group">
+            <label>Tên đăng nhập</label>
+            <input type="text" id="username" required>
+        </div>
+
+        <div class="input-group">
+            <label>Mật khẩu</label>
+            <input type="password" id="password" required>
+        </div>
+
+        <button type="submit" class="login-btn">Đăng nhập</button>
+
+        <p id="message" class="message"></p>
+    </form>
+</div>
+
+<!-- Load Controllers -->
+<script src="../js/controllers/BaseController.js"></script>
+<script src="../js/controllers/LoginController.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Detection Result</title>
+    <link rel="stylesheet" href="../css/result.css">
+</head>
+<body>
+
+<div class="container">
+    <div class="result-header-actions">
+        <button id="backHomeBtn" type="button" class="btn-back-home">Quay lại Home</button>
+    </div>
+    <h1>Kết quả nhận dạng</h1>
+    <div id="resultContainer"></div>
+</div>
+
+<!-- Load Models first -->
+<script src="../js/models/Model.js"></script>
+<script src="../js/models/Version.js"></script>
+<script src="../js/models/Detection.js"></script>
+<script src="../js/models/TrafficSign.js"></script>
+<script src="../js/models/FrameDetection.js"></script>
+<script src="../js/models/FrameDetectionDetail.js"></script>
+
+<!-- Load Controllers -->
+<script src="../js/controllers/BaseController.js"></script>
+<script src="../js/controllers/ResultController.js"></script>
+</body>
+</html>

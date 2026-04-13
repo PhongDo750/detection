@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý mô hình</title>
+    <link rel="stylesheet" href="../css/models.css">
+</head>
+<body>
+
+<div class="navbar">
+    <h2>Quản lý mô hình</h2>
+    <button id="backBtn">Quay lại</button>
+</div>
+
+<div class="container">
+    <div class="search-add">
+        <input type="search" id="searchInput" placeholder="Tìm theo tên mô hình (có phân trang 10/trang)…" autocomplete="off">
+        <button id="addModelBtn">Thêm mô hình mới</button>
+    </div>
+
+    <table id="modelsTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Tên</th>
+                <th>Mô tả</th>
+                <th>Loại</th>
+                <th>Ngày tạo</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody id="modelsBody">
+            <!-- Models will be loaded here -->
+        </tbody>
+    </table>
+
+    <div class="pagination-bar" id="paginationBar" hidden>
+        <span class="pagination-info" id="paginationInfo"></span>
+        <div class="pagination-actions">
+            <button type="button" id="pagePrev" class="pagination-btn">Trước</button>
+            <button type="button" id="pageNext" class="pagination-btn">Sau</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Add/Edit Model -->
+<div class="modal" id="modelModal">
+    <div class="modal-content modal-content--form">
+        <div class="modal-content__header">
+            <h3 id="modalTitle">Thêm mô hình</h3>
+        </div>
+
+        <form id="modelForm">
+            <input type="hidden" id="modelId" value="">
+
+            <div class="form-section">
+                <p class="form-section__label">Thông tin mô hình</p>
+                <div class="form-group">
+                    <label for="modelName">Tên</label>
+                    <input type="text" id="modelName" required placeholder="Tên mô hình">
+                </div>
+
+                <div class="form-group">
+                    <label for="modelDescription">Mô tả</label>
+                    <textarea id="modelDescription" required rows="3" placeholder="Mô tả ngắn"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="modelType">Loại</label>
+                    <input type="text" id="modelType" required placeholder="VD: detection, classification…">
+                </div>
+            </div>
+
+            <div class="form-section form-section--versions">
+                <div class="versions-header">
+                    <div>
+                        <p class="form-section__label">Phiên bản</p>
+                        <p class="form-hint">Thêm một hoặc nhiều phiên bản; mỗi dòng có tên và key.</p>
+                    </div>
+                    <button type="button" id="addVersionBtn" class="btn-add-version" title="Thêm một dòng phiên bản">
+                        <span class="btn-add-version-icon" aria-hidden="true">+</span>
+                        <span>Thêm dòng</span>
+                    </button>
+                </div>
+                <input type="search" id="versionSearch" class="version-search-input" placeholder="Lọc theo tên phiên bản…" autocomplete="off">
+                <div id="versionsContainer" class="versions-stack"></div>
+            </div>
+
+            <div class="modal-buttons">
+                <button type="button" id="cancelBtn" class="btn btn--secondary">Hủy</button>
+                <button type="submit" class="btn btn--primary">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal for View Versions -->
+<div class="modal" id="versionsModal">
+    <div class="modal-content modal-content--versions-view">
+        <div class="modal-content__header">
+            <p class="form-section__label">Phiên bản</p>
+            <h3 class="versions-view__title" id="versionsViewTitle"></h3>
+        </div>
+        <div class="versions-view__body">
+            <div id="versionsList" class="versions-view__list"></div>
+            <p class="versions-view__empty" id="versionsEmptyState" hidden>Chưa có phiên bản nào.</p>
+        </div>
+        <div class="versions-view__footer">
+            <button type="button" id="closeVersionsBtn" class="btn btn--secondary btn--block">Đóng</button>
+        </div>
+    </div>
+</div>
+
+<!-- Load Models first -->
+<script src="../js/models/Model.js"></script>
+<script src="../js/models/Version.js"></script>
+<script src="../js/models/Detection.js"></script>
+<script src="../js/models/TrafficSign.js"></script>
+<script src="../js/models/FrameDetection.js"></script>
+<script src="../js/models/FrameDetectionDetail.js"></script>
+
+<!-- Load Controllers -->
+<script src="../js/controllers/BaseController.js"></script>
+<script src="../js/controllers/ModelsController.js"></script>
+</body>
+</html>

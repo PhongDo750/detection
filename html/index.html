@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Traffic Sign Detection System</title>
+</head>
+<body>
+    <!-- Redirect to login page -->
+    <script>
+        // Check if user is already logged in
+        const token = localStorage.getItem("accessToken");
+        if (token) {
+            window.location.href = "home.html";
+        } else {
+            window.location.href = "login.html";
+        }
+    </script>
+</body>
+</html>

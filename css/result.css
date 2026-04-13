@@ -1,0 +1,113 @@
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #eef2ff, #dbeafe);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 50px auto;
+    padding: 20px;
+}
+
+.result-header-actions {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 12px;
+}
+
+.btn-back-home {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 1px solid #c7d2fe;
+    background: #eef2ff;
+    color: #3730a3;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-back-home:hover {
+    background: #e0e7ff;
+    border-color: #a5b4fc;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 40px;
+    font-size: 32px;
+    color: #1e293b;
+}
+
+.result-card {
+    display: flex;
+    gap: 40px;
+    background: #ffffff;
+    margin-bottom: 30px;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    align-items: center;
+}
+
+/* 🔥 Ảnh to rõ ở đây */
+.result-card img {
+    width: 650px;
+    max-width: 100%;
+    border-radius: 15px;
+    object-fit: contain;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.info {
+    flex: 1;
+    font-size: 18px;
+    line-height: 1.8;
+}
+
+.info p {
+    margin: 10px 0;
+}
+
+.info strong {
+    color: #2563eb;
+}
+
+.confidence {
+    font-weight: bold;
+    color: #16a34a;
+    font-size: 20px;
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+    .result-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .result-card img {
+        width: 100%;
+    }
+}
+
+.detection-item {
+    margin-bottom: 15px;
+}
+
+.detection-item h3 {
+    margin: 10px 0 5px 0;
+    color: #1d4ed8;
+    font-size: 18px;
+}
+
+.confidence {
+    font-weight: bold;
+    color: #16a34a;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    margin: 15px 0;
+}

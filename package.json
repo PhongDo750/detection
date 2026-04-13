@@ -1,0 +1,15 @@
+{
+  "name": "detection_fe",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "openapi-typescript-codegen": "^0.30.0"
+  }
+}

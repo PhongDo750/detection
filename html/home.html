@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Traffic Sign Detection</title>
+    <link rel="stylesheet" href="../css/home.css">
+</head>
+<body>
+
+<div class="navbar">
+    <h2>Traffic Sign Detection System</h2>
+    <button id="logoutBtn" class="logout-btn">Đăng xuất</button>
+</div>
+
+<div class="container">
+    <div class="hero">
+        <p class="hero__eyebrow">Dashboard</p>
+        <h1 class="hero__title">Chọn tác vụ bạn muốn thực hiện</h1>
+        <p class="hero__subtitle">Bắt đầu nhận dạng từ video hoặc vào khu vực quản lý mô hình và phiên bản.</p>
+    </div>
+
+    <!-- Video Detection -->
+    <div class="card">
+        <h3>Nhận dạng biển báo qua Video</h3>
+        <p>Upload video và chọn mô hình để nhận dạng</p>
+        <button id="videoBtn">Bắt đầu</button>
+    </div>
+
+    <!-- Model Management -->
+    <div class="card">
+        <h3>Quản lý mô hình</h3>
+        <p>Thêm, sửa, xóa mô hình và phiên bản</p>
+        <button id="modelsBtn">Quản lý</button>
+    </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal" id="detectModal">
+    <div class="modal-content modal-content--detect">
+        <div class="modal-content__header">
+            <h3>Chọn mô hình nhận dạng</h3>
+        </div>
+        <div class="modal-content__body">
+            <div class="form-group">
+                <label for="modelSelect">Model</label>
+                <select id="modelSelect">
+                    <option value="">-- Chọn Model --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="versionSelect">Version</label>
+                <select id="versionSelect">
+                    <option value="">-- Chọn Version --</option>
+                </select>
+            </div>
+
+            <p id="message" class="message"></p>
+        </div>
+        <div class="modal-content__footer">
+            <button id="closeBtn" type="button" class="btn btn--secondary">Hủy</button>
+            <button id="nextBtn" type="button" class="btn btn--primary">Tiếp tục</button>
+        </div>
+    </div>
+</div>
+
+<!-- Load Models first -->
+<script src="../js/models/Model.js"></script>
+<script src="../js/models/Version.js"></script>
+
+<!-- Load Controllers -->
+<script src="../js/controllers/BaseController.js"></script>
+<script src="../js/controllers/HomeController.js"></script>
+</body>
+</html>
