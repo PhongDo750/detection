@@ -1,3 +1,6 @@
+import { ModelControllerApi, VersionControllerApi } from "../runtime-api/browser.js";
+import { BaseController } from "./BaseController.js";
+
 /**
  * Home Controller - Quản lý trang chủ (chọn model & version)
  */
@@ -20,6 +23,8 @@ class HomeController extends BaseController {
         this.allModels = [];
         this.selectedModel = null;
         this.selectedVersion = null;
+        this.modelApi = new ModelControllerApi(this.apiClient);
+        this.versionApi = new VersionControllerApi(this.apiClient);
 
         this.init();
     }
@@ -64,28 +69,24 @@ class HomeController extends BaseController {
         try {
             this.showMessage("Đang tải models...", "loading");
 
-            const response = await this.get("/api/v1/models?page=0&size=100");
+            this.applyAuthHeader();
+            const response = await this.modelApi.findModelByName("", { page: 0, size: 100 });
+            const pageData = this.unwrapResult(response);
 
-            let modelsData = [];
-            if (Array.isArray(response)) {
-                modelsData = response;
-            } else if (response && response.result) {
-                modelsData = response.result.content || response.result || [];
-            }
+            const modelsData = Array.isArray(pageData?.content) ? pageData.content : [];
 
             if (!modelsData || !modelsData.length) {
                 this.showMessage("Không thể tải danh sách models", "error");
                 return;
             }
 
-            // Map raw data thành Model objects
-            this.allModels = Model.fromAPIArray(modelsData);
+            this.allModels = modelsData;
 
             this.renderModelSelect();
             this.showMessage("", "info");
 
         } catch (error) {
-            console.error("Error loading models:", error);
+            this.handleApiError(error, "Lỗi tải models");
             this.showMessage("Lỗi tải models", "error");
         }
     }
@@ -120,15 +121,13 @@ class HomeController extends BaseController {
         try {
             this.showMessage("Đang tải versions...", "loading");
 
-            const response = await this.get(`/api/v1/versions/${modelId}`);
-
-            if (!response || !response.result) {
+            this.applyAuthHeader();
+            const response = await this.versionApi.findVersionByModelId(Number(modelId));
+            const versions = this.unwrapResult(response);
+            if (!Array.isArray(versions)) {
                 this.showMessage("Không thể tải versions", "error");
                 return;
             }
-
-            // Map raw data thành Version objects
-            const versions = Version.fromAPIArray(response.result);
 
             // Lưu model được chọn
             this.selectedModel = this.allModels.find(m => m.id == modelId);
@@ -137,7 +136,7 @@ class HomeController extends BaseController {
             this.showMessage("", "info");
 
         } catch (error) {
-            console.error("Error loading versions:", error);
+            this.handleApiError(error, "Lỗi tải versions");
             this.showMessage("Lỗi tải versions", "error");
         }
     }

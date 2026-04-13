@@ -1,10 +1,15 @@
+import { ApiClient } from "../runtime-api/browser.js";
+
 /**
  * Base Controller - Chứa các method chung cho tất cả controllers
  */
-class BaseController {
+export class BaseController {
     constructor() {
         this.baseUrl = "http://localhost:8888";
         this.token = localStorage.getItem("accessToken");
+        this.apiClient = ApiClient.instance;
+        this.apiClient.basePath = this.baseUrl;
+        this.applyAuthHeader();
     }
 
     /**
@@ -19,86 +24,32 @@ class BaseController {
         return true;
     }
 
-    /**
-     * Fetch API với Authorization header
-     */
-    async fetchWithAuth(url, options = {}) {
-        try {
-            const response = await fetch(url, {
-                ...options,
-                headers: {
-                    Authorization: "Bearer " + this.token,
-                    "Content-Type": "application/json",
-                    ...(options.headers || {})
-                }
-            });
-
-            // Nếu token hết hạn
-            if (response.status === 401 || response.status === 403) {
-                alert("Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.");
-                localStorage.removeItem("accessToken");
-                window.location.href = "login.html";
-                return null;
-            }
-
-            return response;
-
-        } catch (error) {
-            console.error("Fetch error:", error);
-            throw new Error("Lỗi kết nối server");
+    applyAuthHeader() {
+        this.token = localStorage.getItem("accessToken");
+        if (this.token) {
+            this.apiClient.defaultHeaders.Authorization = `Bearer ${this.token}`;
+        } else {
+            delete this.apiClient.defaultHeaders.Authorization;
         }
     }
 
-    /**
-     * GET request
-     */
-    async get(endpoint) {
-        const response = await this.fetchWithAuth(this.baseUrl + endpoint);
-        if (!response || !response.ok) {
-            throw new Error("Request failed");
+    unwrapResult(response) {
+        if (response && typeof response === "object" && "result" in response) {
+            return response.result;
         }
-        return response.json();
+        return response;
     }
 
-    /**
-     * POST request
-     */
-    async post(endpoint, data) {
-        const response = await this.fetchWithAuth(this.baseUrl + endpoint, {
-            method: "POST",
-            body: JSON.stringify(data)
-        });
-        if (!response || !response.ok) {
-            throw new Error("Request failed");
+    handleApiError(error, fallbackMessage = "Lỗi kết nối server") {
+        const status = error?.status || error?.response?.status;
+        if (status === 401 || status === 403) {
+            alert("Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.");
+            localStorage.removeItem("accessToken");
+            window.location.href = "login.html";
+            return;
         }
-        return response.json();
-    }
-
-    /**
-     * PUT request
-     */
-    async put(endpoint, data) {
-        const response = await this.fetchWithAuth(this.baseUrl + endpoint, {
-            method: "PUT",
-            body: JSON.stringify(data)
-        });
-        if (!response || !response.ok) {
-            throw new Error("Request failed");
-        }
-        return response.json();
-    }
-
-    /**
-     * DELETE request
-     */
-    async delete(endpoint) {
-        const response = await this.fetchWithAuth(this.baseUrl + endpoint, {
-            method: "DELETE"
-        });
-        if (!response || !response.ok) {
-            throw new Error("Request failed");
-        }
-        return response.json();
+        console.error("API error:", error);
+        throw new Error(fallbackMessage);
     }
 
     /**
@@ -106,6 +57,7 @@ class BaseController {
      */
     async postFormData(endpoint, formData) {
         try {
+            this.applyAuthHeader();
             const response = await fetch(this.baseUrl + endpoint, {
                 method: "POST",
                 headers: {

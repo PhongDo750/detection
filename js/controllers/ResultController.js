@@ -1,3 +1,6 @@
+import { FrameDetection, FrameDetectionDetail } from "../runtime-api/browser.js";
+import { BaseController } from "./BaseController.js";
+
 /**
  * Result Controller - Quản lý hiển thị kết quả detection
  */
@@ -42,7 +45,7 @@ class ResultController extends BaseController {
                 : (result.frames || result);
 
             if (frames && frames.length > 0) {
-                this.frameDetections = FrameDetection.fromAPIArray(frames);
+                this.frameDetections = frames.map((item) => FrameDetection.constructFromObject(item));
                 this.renderResults();
             } else {
                 this.containerElement.innerHTML = "<p>Không phát hiện biển báo nào</p>";
@@ -73,7 +76,7 @@ class ResultController extends BaseController {
         const card = document.createElement("div");
         card.className = "result-card";
 
-        let detectionsHTML = this.generateDetectionsHTML(frameDetection.details);
+        let detectionsHTML = this.generateDetectionsHTML(frameDetection.detections);
 
         card.innerHTML = `
             <img src="${frameDetection.urlImage}" alt="Frame image">
@@ -99,7 +102,7 @@ class ResultController extends BaseController {
         details.forEach((detail, index) => {
             const detailObj = detail instanceof FrameDetectionDetail 
                 ? detail 
-                : new FrameDetectionDetail(detail);
+                : FrameDetectionDetail.constructFromObject(detail);
 
             const sign = detailObj.trafficSign || {};
             const nameVi = sign.nameVi || sign.name_vi || "";
@@ -110,9 +113,9 @@ class ResultController extends BaseController {
                 <div class="detection-item">
                     <h3>Phát hiện ${index + 1}</h3>
                     <p><strong>Code:</strong> ${code}</p>
-                    <p><strong>Tên (VI):</strong> ${nameVi || detailObj.label}</p>
-                    <p><strong>Tên (EN):</strong> ${nameEn || detailObj.label}</p>
-                    <p><strong>Confidence:</strong> ${(detailObj.confidence * 100).toFixed(2)}%</p>
+                    <p><strong>Tên (VI):</strong> ${nameVi || "N/A"}</p>
+                    <p><strong>Tên (EN):</strong> ${nameEn || "N/A"}</p>
+                    <p><strong>Confidence:</strong> ${((detailObj.confidence || 0) * 100).toFixed(2)}%</p>
                 </div>
                 <hr/>
             `;

@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ES2020",
+    "moduleResolution": "Bundler",
+    "outDir": "./js/generated-api",
+    "rootDir": "./src/api",
+    "declaration": false,
+    "sourceMap": false,
+    "removeComments": false,
+    "strict": false,
+    "skipLibCheck": true
+  },
+  "include": ["src/api/**/*.ts"]
+}

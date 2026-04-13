@@ -1,3 +1,6 @@
+import { Model, ModelControllerApi, Version, VersionControllerApi } from "../runtime-api/browser.js";
+import { BaseController } from "./BaseController.js";
+
 /**
  * Models Controller - Quản lý danh sách models và versions
  */
@@ -37,6 +40,8 @@ class ModelsController extends BaseController {
         this.currentSearchTerm = "";
         this.formVersions = [];
         this.versionSearchTerm = "";
+        this.modelApi = new ModelControllerApi(this.apiClient);
+        this.versionApi = new VersionControllerApi(this.apiClient);
 
         this.init();
     }
@@ -88,18 +93,11 @@ class ModelsController extends BaseController {
      */
     async loadModels(page = 0) {
         try {
-            const isSearchMode = this.currentSearchTerm.length > 0;
-            const endpoint = isSearchMode
-                ? `/api/v1/models/name/${encodeURIComponent(this.currentSearchTerm)}?page=${page}&size=${this.PAGE_SIZE}`
-                : `/api/v1/models?page=${page}&size=${this.PAGE_SIZE}`;
-            const response = await this.get(endpoint);
-            
-            let modelsData = [];
-            if (Array.isArray(response)) {
-                modelsData = response;
-            } else if (response && response.result) {
-                modelsData = response.result.content || response.result || [];
-            }
+            this.applyAuthHeader();
+            const keyword = this.currentSearchTerm.length > 0 ? this.currentSearchTerm : "";
+            const response = await this.modelApi.findModelByName(keyword, { page, size: this.PAGE_SIZE });
+            const pageData = this.unwrapResult(response);
+            const modelsData = Array.isArray(pageData?.content) ? pageData.content : [];
 
             if (!modelsData || !modelsData.length) {
                 console.error("Invalid response format or empty models list");
@@ -110,18 +108,15 @@ class ModelsController extends BaseController {
                 return;
             }
 
-            const mappedModels = Model.fromAPIArray(modelsData);
-            this.allModels = mappedModels;
-            this.pageMeta = response && response.result
-                ? response.result
-                : { totalPages: 1, totalElements: mappedModels.length, number: 0 };
+            this.allModels = modelsData.map((item) => Model.constructFromObject(item));
+            this.pageMeta = pageData || { totalPages: 1, totalElements: modelsData.length, number: 0 };
             this.currentPage = page;
 
             this.renderModels();
             this.updatePaginationUI();
 
         } catch (error) {
-            console.error("Error loading models:", error);
+            this.handleApiError(error, "Lỗi tải danh sách models");
             alert("Lỗi tải danh sách models");
         }
     }
@@ -184,7 +179,7 @@ class ModelsController extends BaseController {
         this.modelForm.reset();
         this.versionSearchInput.value = "";
         this.versionSearchTerm = "";
-        this.formVersions = [new Version({ version: "", key: "" })];
+        this.formVersions = [Version.constructFromObject({ version: "", key: "" })];
         this.renderFormVersions();
         this.modelForm.dataset.mode = "add";
         this.openModal();
@@ -195,13 +190,15 @@ class ModelsController extends BaseController {
      */
     async editModel(modelId) {
         try {
-            const response = await this.get(`/api/v1/models/${modelId}`);
-            if (!response || !response.result) {
+            this.applyAuthHeader();
+            const response = await this.modelApi.findModelById(Number(modelId));
+            const data = this.unwrapResult(response);
+            if (!data) {
                 alert("Không thể tải model");
                 return;
             }
 
-            const model = new Model(response.result);
+            const model = Model.constructFromObject(data);
             
             this.modalTitle.innerText = "Sửa Model";
             document.getElementById("modelId").value = model.id;
@@ -211,15 +208,15 @@ class ModelsController extends BaseController {
             this.versionSearchInput.value = "";
             this.versionSearchTerm = "";
             this.formVersions = Array.isArray(model.versions) && model.versions.length
-                ? model.versions.map((item) => new Version(item))
-                : [new Version({ version: "", key: "" })];
+                ? model.versions.map((item) => Version.constructFromObject(item))
+                : [Version.constructFromObject({ version: "", key: "" })];
             this.renderFormVersions();
             
             this.modelForm.dataset.mode = "edit";
             this.openModal();
 
         } catch (error) {
-            console.error("Error loading model:", error);
+            this.handleApiError(error, "Lỗi tải thông tin model");
             alert("Lỗi tải thông tin model");
         }
     }
@@ -231,12 +228,13 @@ class ModelsController extends BaseController {
         if (!confirm("Bạn có chắc chắn muốn xóa model này?")) return;
 
         try {
-            await this.delete(`/api/v1/models/${modelId}`);
+            this.applyAuthHeader();
+            await this.modelApi.deleteModel(Number(modelId));
             alert("Xóa thành công");
             this.loadModels(this.currentPage);
 
         } catch (error) {
-            console.error("Error deleting model:", error);
+            this.handleApiError(error, "Lỗi xóa model");
             alert("Lỗi xóa model");
         }
     }
@@ -254,7 +252,7 @@ class ModelsController extends BaseController {
         const modelDescription = document.getElementById("modelDescription").value;
         const modelVersions = this.collectVersionsFromForm();
 
-        const modelData = new Model({
+        const modelData = Model.constructFromObject({
             id: mode === "edit" ? modelId : null,
             name: modelName,
             type: modelType,
@@ -262,17 +260,18 @@ class ModelsController extends BaseController {
             versions: modelVersions
         });
 
-        if (!modelData.isValid()) {
+        if (!String(modelData.name || "").trim() || !String(modelData.type || "").trim()) {
             alert("Vui lòng điền đầy đủ thông tin");
             return;
         }
 
         try {
+            this.applyAuthHeader();
             if (mode === "add") {
-                await this.post("/api/v1/models", modelData.toJSON());
+                await this.modelApi.createModel(modelData);
                 alert("Thêm model thành công");
             } else {
-                await this.put(`/api/v1/models/${modelId}`, modelData.toJSON());
+                await this.modelApi.updateModel(Number(modelId), modelData);
                 alert("Cập nhật model thành công");
             }
 
@@ -280,7 +279,7 @@ class ModelsController extends BaseController {
             this.loadModels(this.currentPage);
 
         } catch (error) {
-            console.error("Error saving model:", error);
+            this.handleApiError(error, "Lỗi lưu model");
             alert("Lỗi lưu model");
         }
     }
@@ -303,22 +302,21 @@ class ModelsController extends BaseController {
      */
     async viewVersions(modelId, modelName) {
         try {
-            const response = await this.get(`/api/v1/versions/${modelId}`);
+            this.applyAuthHeader();
+            const response = await this.versionApi.findVersionByModelId(Number(modelId));
             if (!response) {
                 alert("Không thể tải versions");
                 return;
             }
 
-            const rawVersions = Array.isArray(response)
-                ? response
-                : (Array.isArray(response.result)
-                    ? response.result
-                    : (Array.isArray(response.result?.content) ? response.result.content : []));
-            const versions = Version.fromAPIArray(rawVersions);
+            const rawVersions = this.unwrapResult(response);
+            const versions = Array.isArray(rawVersions)
+                ? rawVersions.map((item) => Version.constructFromObject(item))
+                : [];
             this.displayVersionsModal(modelId, modelName, versions);
 
         } catch (error) {
-            console.error("Error loading versions:", error);
+            this.handleApiError(error, "Lỗi tải versions");
             alert("Lỗi tải versions");
         }
     }
@@ -426,13 +424,13 @@ class ModelsController extends BaseController {
     }
 
     addVersionItem() {
-        this.formVersions.push(new Version({ version: "", key: "" }));
+        this.formVersions.push(Version.constructFromObject({ version: "", key: "" }));
         this.renderFormVersions();
     }
 
     removeVersionItem(index) {
         if (this.formVersions.length <= 1) {
-            this.formVersions = [new Version({ version: "", key: "" })];
+            this.formVersions = [Version.constructFromObject({ version: "", key: "" })];
         } else {
             this.formVersions.splice(index, 1);
         }

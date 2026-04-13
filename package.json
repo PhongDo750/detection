@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
+    "gen:runtime-api": "openapi-generator-cli generate -i ./openapi.json -g javascript -o ./js/runtime-api --additional-properties=usePromises=true,projectName=detection-runtime-api",
+    "build:runtime-api": "esbuild ./js/runtime-api/src/index.js --bundle --format=esm --platform=browser --outfile=./js/runtime-api/browser.js",
+    "prepare:runtime-api": "npm run gen:runtime-api && npm run build:runtime-api",
+    "gen:api": "openapi --input ./openapi.json --output ./src/api --client fetch",
+    "build:api": "tsc -p tsconfig.api.json",
+    "prepare:api": "npm run gen:api && npm run build:api",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -10,6 +16,12 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "openapi-typescript-codegen": "^0.30.0"
+    "openapi-typescript-codegen": "^0.30.0",
+    "superagent": "^10.3.0"
+  },
+  "devDependencies": {
+    "@openapitools/openapi-generator-cli": "^2.31.1",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.3"
   }
 }

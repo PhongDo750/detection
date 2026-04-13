@@ -1,3 +1,6 @@
+import { UserControllerApi, UserRequest } from "../runtime-api/browser.js";
+import { BaseController } from "./BaseController.js";
+
 /**
  * Login Controller - Quản lý đăng nhập
  */
@@ -8,6 +11,7 @@ class LoginController extends BaseController {
         this.usernameInput = document.getElementById("username");
         this.passwordInput = document.getElementById("password");
         this.messageElement = document.getElementById("message");
+        this.userApi = new UserControllerApi(this.apiClient);
 
         this.init();
     }
@@ -37,26 +41,8 @@ class LoginController extends BaseController {
         try {
             this.showMessage("Đang đăng nhập...", "loading");
 
-            const response = await fetch(`${this.baseUrl}/api/v1/users/log-in`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    username: username,
-                    password: password
-                })
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                this.showMessage(
-                    data.message || "Sai tài khoản hoặc mật khẩu",
-                    "error"
-                );
-                return;
-            }
+            const payload = UserRequest.constructFromObject({ username, password });
+            const data = await this.userApi.login(payload);
 
             // Lưu token
             if (!data.result || !data.result.accessToken) {

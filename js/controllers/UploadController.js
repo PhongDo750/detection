@@ -1,3 +1,6 @@
+import { DetectionControllerApi, DetectionRequest } from "../runtime-api/browser.js";
+import { BaseController } from "./BaseController.js";
+
 /**
  * Upload Controller - Quản lý upload và detection
  */
@@ -10,6 +13,7 @@ class UploadController extends BaseController {
         this.detectBtn = document.getElementById("detectBtn");
         this.videoFileInput = document.getElementById("videoFile");
         this.backHomeBtn = document.getElementById("backHomeBtn");
+        this.detectionApi = new DetectionControllerApi(this.apiClient);
 
         this.init();
     }
@@ -114,21 +118,22 @@ class UploadController extends BaseController {
         try {
             this.showMessage("Đang gửi yêu cầu detection...", "loading");
 
-            const payload = {
-                videoId: videoId,
-                modelId: modelId,
-                versionId: versionId
-            };
+            this.applyAuthHeader();
+            const payload = DetectionRequest.constructFromObject({
+                videoId: Number(videoId),
+                modelId: Number(modelId),
+                versionId: Number(versionId)
+            });
+            const response = await this.detectionApi.detectionVideo(payload);
+            const detectionResult = this.unwrapResult(response);
 
-            const response = await this.post("/api/v1/detections", payload);
-
-            if (!response || !response.result) {
+            if (!Array.isArray(detectionResult)) {
                 this.showMessage("Detection thất bại", "error");
                 return;
             }
 
             // Lưu kết quả detection
-            localStorage.setItem("detectionResult", JSON.stringify(response.result));
+            localStorage.setItem("detectionResult", JSON.stringify(detectionResult));
 
             this.showMessage("Detection thành công! Chuyển hướng tới kết quả...", "success");
 
@@ -138,7 +143,7 @@ class UploadController extends BaseController {
             }, 1500);
 
         } catch (error) {
-            console.error(error);
+            this.handleApiError(error, "Lỗi kết nối server");
             this.showMessage("Lỗi kết nối server", "error");
         }
     }
