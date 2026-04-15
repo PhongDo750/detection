@@ -55,7 +55,8 @@ class BaseController {
     async get(endpoint) {
         const response = await this.fetchWithAuth(this.baseUrl + endpoint);
         if (!response || !response.ok) {
-            throw new Error("Request failed");
+            const errorData = await response.json();
+            throw new Error(errorData.message || "Request failed");
         }
         return response.json();
     }
@@ -69,7 +70,8 @@ class BaseController {
             body: JSON.stringify(data)
         });
         if (!response || !response.ok) {
-            throw new Error("Request failed");
+            const errorData = await response.json();
+            throw new Error(errorData.message || "Request failed");
         }
         return response.json();
     }
@@ -83,7 +85,8 @@ class BaseController {
             body: JSON.stringify(data)
         });
         if (!response || !response.ok) {
-            throw new Error("Request failed");
+            const errorData = await response.json();
+            throw new Error(errorData.message || "Request failed");
         }
         return response.json();
     }
@@ -96,7 +99,8 @@ class BaseController {
             method: "DELETE"
         });
         if (!response || !response.ok) {
-            throw new Error("Request failed");
+            const errorData = await response.json();
+            throw new Error(errorData.message || "Request failed");
         }
         return response.json();
     }
@@ -122,7 +126,8 @@ class BaseController {
             }
 
             if (!response.ok) {
-                throw new Error("Request failed");
+                const errorData = await response.json();
+                throw new Error(errorData.message || "Request failed");
             }
             return response.json();
 

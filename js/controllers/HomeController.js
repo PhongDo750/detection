@@ -120,7 +120,7 @@ class HomeController extends BaseController {
         try {
             this.showMessage("Đang tải versions...", "loading");
 
-            const response = await this.get(`/api/v1/versions/${modelId}`);
+            const response = await this.get(`/api/v1/models/version/${modelId}`);
 
             if (!response || !response.result) {
                 this.showMessage("Không thể tải versions", "error");

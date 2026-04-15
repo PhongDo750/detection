@@ -121,8 +121,8 @@ class ModelsController extends BaseController {
             this.updatePaginationUI();
 
         } catch (error) {
-            console.error("Error loading models:", error);
-            alert("Lỗi tải danh sách models");
+            const message = error.response?.data?.message || error.message || "Lỗi lưu model";
+            alert(message);
         }
     }
 
@@ -219,8 +219,8 @@ class ModelsController extends BaseController {
             this.openModal();
 
         } catch (error) {
-            console.error("Error loading model:", error);
-            alert("Lỗi tải thông tin model");
+            const message = error.response?.data?.message || error.message || "Lỗi lưu model";
+            alert(message);
         }
     }
 
@@ -236,8 +236,8 @@ class ModelsController extends BaseController {
             this.loadModels(this.currentPage);
 
         } catch (error) {
-            console.error("Error deleting model:", error);
-            alert("Lỗi xóa model");
+            const message = error.response?.data?.message || error.message || "Lỗi lưu model";
+            alert(message);
         }
     }
 
@@ -280,8 +280,8 @@ class ModelsController extends BaseController {
             this.loadModels(this.currentPage);
 
         } catch (error) {
-            console.error("Error saving model:", error);
-            alert("Lỗi lưu model");
+            const message = error.response?.data?.message || error.message || "Lỗi lưu model";
+            alert(message);
         }
     }
 
@@ -303,7 +303,7 @@ class ModelsController extends BaseController {
      */
     async viewVersions(modelId, modelName) {
         try {
-            const response = await this.get(`/api/v1/versions/${modelId}`);
+            const response = await this.get(`/api/v1/models/version/${modelId}`);
             if (!response) {
                 alert("Không thể tải versions");
                 return;
@@ -318,8 +318,8 @@ class ModelsController extends BaseController {
             this.displayVersionsModal(modelId, modelName, versions);
 
         } catch (error) {
-            console.error("Error loading versions:", error);
-            alert("Lỗi tải versions");
+            const message = error.response?.data?.message || error.message || "Lỗi lưu model";
+            alert(message);
         }
     }
 
